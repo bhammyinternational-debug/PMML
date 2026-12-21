@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">PMML</string>
+    <string name="title_activity_main">PMML</string>
+    <string name="package_name">pk.pmml.org</string>
+    <string name="custom_url_scheme">pk.pmml.org</string>
+</resources>

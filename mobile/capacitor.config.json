@@ -1,0 +1,8 @@
+{
+  "appId": "pk.pmml.org",
+  "appName": "PMML",
+  "webDir": "../frontend",
+  "server": {
+    "androidScheme": "http"
+  }
+}

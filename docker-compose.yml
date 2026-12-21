@@ -1,0 +1,10 @@
+services:
+  pmml-app:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./pmml.db:/app/pmml.db
+      - ./uploads:/app/uploads
+      - ./backups:/app/backups
+    restart: unless-stopped

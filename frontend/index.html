@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پاکستان مرکزی مسلم لیگ - لاگ ان</title>
+    <link rel="stylesheet" href="css/rtl.css">
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; font-family: 'Segoe UI', Tahoma, sans-serif; background: linear-gradient(135deg, #14532d 0%, #052e16 100%); min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .auth-container { width: 100%; max-width: 400px; }
+        .auth-box { background: #fff; border-radius: 16px; padding: 28px 22px; box-shadow: 0 12px 32px rgba(0,0,0,0.25); }
+        .auth-header { text-align: center; margin-bottom: 22px; }
+        .auth-header h2 { margin: 0 0 6px; color: #14532d; font-size: 22px; }
+        .auth-header p { margin: 0; color: #4b5563; font-size: 14px; }
+        .form-group { margin-bottom: 14px; text-align: right; }
+        .form-group label { display: block; margin-bottom: 6px; font-size: 14px; font-weight: 600; color: #1f2937; }
+        .form-group input { width: 100%; padding: 11px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 15px; }
+        .btn-primary { width: 100%; padding: 12px; background: #14532d; color: #fff; border: none; border-radius: 8px; font-size: 16px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+        .auth-footer { text-align: center; margin-top: 18px; font-size: 12px; color: #6b7280; }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-box">
+            <div class="auth-header">
+                <h2>پاکستان مرکزی مسلم لیگ</h2>
+                <p>تنظیمی انتظامی نظام</p>
+            </div>
+
+            <form id="login-form">
+                <div class="form-group">
+                    <label for="username">یوزرنیم یا موبائل نمبر:</label>
+                    <input type="text" id="username" name="username" placeholder="مثلاً: admin" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">پاس ورڈ:</label>
+                    <input type="password" id="password" name="password" placeholder="********" required>
+                </div>
+
+                <button type="submit" class="btn-primary">لاگ ان کریں</button>
+
+                <div id="login-error" class="error-message" style="color:#dc2626;margin-top:10px;"></div>
+            </form>
+
+            <div class="auth-footer">
+                <p>© 2026 Pakistan Markazi Muslim League</p>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { authApi, setToken, setRole, getToken } from './js/api.js';
+
+        if (getToken()) {
+            window.location.href = '/dashboard.html';
+        }
+
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const errEl = document.getElementById('login-error');
+            errEl.textContent = '';
+
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+
+            try {
+                const data = await authApi.login({ username, password });
+                setToken(data.access_token);
+                setRole(data.role || 'other');
+                localStorage.setItem('pmml_role', data.role || 'other');
+                window.location.href = '/dashboard.html';
+            } catch (err) {
+                errEl.textContent = err.message || 'لاگ ان ناکام ہو گیا';
+            }
+        });
+    </script>
+</body>
+</html>

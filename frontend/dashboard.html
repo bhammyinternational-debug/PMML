@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>پاکستان مرکزی مسلم لیگ - تنظیمی ڈیش بورڈ</title>
+    <link rel="stylesheet" href="css/rtl.css">
+    <style>
+        .tabs-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 16px; background: #fff; border-bottom: 1px solid #e5e7eb; }
+        .tab-btn { padding: 8px 14px; border: 1px solid #d1d5db; background: #f9fafb; border-radius: 8px; cursor: pointer; font-size: 14px; }
+        .tab-btn.active { background: #14532d; color: #fff; border-color: #14532d; }
+        .tab-panel { display: none; padding: 16px; }
+        .tab-panel.active { display: block; }
+        .card { background: #fff; border-radius: 10px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+        .stat-box { background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 12px; text-align: center; }
+        .stat-num { font-size: 24px; font-weight: bold; color: #14532d; }
+        .form-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+        .form-row input, .form-row select, .form-row textarea { flex: 1; min-width: 160px; padding: 8px 10px; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit; }
+        .btn-primary { background: #14532d; color: #fff; border: none; padding: 9px 16px; border-radius: 6px; cursor: pointer; }
+        .btn-sm { padding: 4px 10px; font-size: 12px; border-radius: 4px; border: none; cursor: pointer; }
+        .chat-layout { display: grid; grid-template-columns: 240px 1fr; gap: 12px; min-height: 400px; }
+        @media (max-width: 700px) { .chat-layout { grid-template-columns: 1fr; } }
+        .chat-messages { height: 300px; overflow-y: auto; border: 1px solid #e5e7eb; border-radius: 8px; padding: 10px; background: #f9fafb; margin-bottom: 10px; }
+        .msg-bubble { background: #fff; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 12px; margin-bottom: 8px; }
+        .list-item { padding: 10px; border-bottom: 1px solid #f3f4f6; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <nav class="main-nav">
+            <div class="nav-brand">
+                <h2>پاکستان مرکزی مسلم لیگ</h2>
+                <p id="user-name-display">تنظیمی انتظامی نظام</p>
+            </div>
+            <div class="nav-user">
+                <span id="user-role"></span>
+                <button id="logout-btn" class="btn-primary">لاگ آؤٹ</button>
+            </div>
+        </nav>
+
+        <div class="tabs-bar">
+            <button class="tab-btn active" data-tab="dashboard">ڈیش بورڈ</button>
+            <button class="tab-btn" data-tab="announcements">اعلانات</button>
+            <button class="tab-btn" data-tab="chat">گروپ میسجنگ</button>
+            <button class="tab-btn" data-tab="members">اراکین</button>
+            <button class="tab-btn" data-tab="hierarchy">تنظیمی ڈھانچہ و شعبہ جات</button>
+            <button class="tab-btn" data-tab="audit">آڈٹ لاگز</button>
+            <button class="tab-btn" data-tab="phase3">فیز 3 (ووٹر و بلاک کوڈ)</button>
+        </div>
+
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <section id="tab-dashboard" class="tab-panel active">
+                <div class="card">
+                    <h3>مرکزی و تنظیمی خلاصہ</h3>
+                    <div class="stats-grid">
+                        <div class="stat-box"><div class="stat-num" id="stat-members">0</div><div>کل اراکین</div></div>
+                        <div class="stat-box"><div class="stat-num" id="stat-departments">0</div><div>شعبہ جات</div></div>
+                        <div class="stat-box"><div class="stat-num" id="stat-units">0</div><div>تنظیمی یونٹس</div></div>
+                        <div class="stat-box"><div class="stat-num" id="stat-pending">0</div><div>زیرِ التواء درخواستیں</div></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Announcements Tab -->
+            <section id="tab-announcements" class="tab-panel">
+                <div class="card">
+                    <h3>نیا اعلان شائع کریں</h3>
+                    <form id="announcement-form">
+                        <div class="form-row">
+                            <input type="text" id="ann-title" placeholder="اعلان کا عنوان" required>
+                            <select id="ann-scope">
+                                <option value="central">مرکزی (پوری تنظیم)</option>
+                                <option value="province">صوبائی</option>
+                                <option value="district">ضلعی</option>
+                                <option value="tehsil">تحصیل</option>
+                                <option value="department">شعبہ جاتی</option>
+                            </select>
+                        </div>
+                        <div class="form-row">
+                            <textarea id="ann-content" rows="2" placeholder="اعلان کی تفصیل..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn-primary">اعلان شائع کریں</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>حالیہ اعلانات</h3>
+                    <div id="announcements-list">لوڈ ہو رہا ہے...</div>
+                </div>
+            </section>
+
+            <!-- Group Chat Tab -->
+            <section id="tab-chat" class="tab-panel">
+                <div class="card">
+                    <h3>نیا گروپ بنائیں</h3>
+                    <form id="create-group-form" class="form-row">
+                        <input type="text" id="group-name" placeholder="گروپ کا نام" required>
+                        <input type="text" id="group-desc" placeholder="تفصیل">
+                        <button type="submit" class="btn-primary">گروپ بنائیں</button>
+                    </form>
+                </div>
+                <div class="card chat-layout">
+                    <div>
+                        <h4>گروپس</h4>
+                        <div id="groups-list">کوئی گروپ نہیں</div>
+                    </div>
+                    <div>
+                        <h4 id="active-group-title">گروپ منتخب کریں</h4>
+                        <div id="chat-messages" class="chat-messages"></div>
+                        <form id="send-message-form" class="form-row">
+                            <input type="text" id="msg-text" placeholder="پیغام لکھیں..." required>
+                            <input type="file" id="msg-file" style="max-width:180px;">
+                            <button type="submit" class="btn-primary">بھیجیں</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Members Tab -->
+            <section id="tab-members" class="tab-panel">
+                <div class="card">
+                    <h3>نیا رکن رجسٹر کریں</h3>
+                    <form id="register-member-form" class="form-row">
+                        <input type="text" id="mem-username" placeholder="یوزر نیم" required>
+                        <input type="password" id="mem-password" placeholder="پاس ورڈ" required>
+                        <input type="text" id="mem-fullname" placeholder="پورا نام (اردو)" required>
+                        <input type="text" id="mem-mobile" placeholder="موبائل نمبر">
+                        <button type="submit" class="btn-primary">رجسٹر کریں</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>اراکین کی فہرست</h3>
+                    <div id="members-list">لوڈ ہو رہا ہے...</div>
+                </div>
+            </section>
+
+            <!-- Hierarchy & Departments Tab -->
+            <section id="tab-hierarchy" class="tab-panel">
+                <div class="card">
+                    <h3>نیا تنظیمی یونٹ شامل کریں</h3>
+                    <form id="create-unit-form" class="form-row">
+                        <input type="text" id="unit-name-ur" placeholder="یونٹ کا نام (اردو)" required>
+                        <input type="text" id="unit-name-en" placeholder="Name (English)" required>
+                        <select id="unit-level">
+                            <option value="province">صوبہ</option>
+                            <option value="division">ڈویژن</option>
+                            <option value="district">ضلع</option>
+                            <option value="tehsil">تحصیل / ٹاؤن</option>
+                            <option value="uc">یونین کونسل</option>
+                            <option value="ward">وارڈ</option>
+                            <option value="sector">سیکٹر / محلہ</option>
+                        </select>
+                        <button type="submit" class="btn-primary">شامل کریں</button>
+                    </form>
+                    <div id="hierarchy-list"></div>
+                </div>
+                <div class="card">
+                    <h3>شعبہ جات</h3>
+                    <form id="create-dept-form" class="form-row">
+                        <input type="text" id="dept-name-ur" placeholder="شعبہ کا نام (اردو)" required>
+                        <input type="text" id="dept-name-en" placeholder="Department Name (English)" required>
+                        <button type="submit" class="btn-primary">شعبہ شامل کریں</button>
+                    </form>
+                    <div id="departments-list"></div>
+                </div>
+            </section>
+
+            <!-- Audit Logs Tab -->
+            <section id="tab-audit" class="tab-panel">
+                <div class="card">
+                    <h3>سسٹم آڈٹ لاگز</h3>
+                    <div id="audit-logs-list">لوڈ ہو رہا ہے...</div>
+                </div>
+            </section>
+
+            <!-- Phase 3 Tab -->
+            <section id="tab-phase3" class="tab-panel">
+                <div class="card">
+                    <h3>ووٹر / بلاک کوڈ تلاش (CNIC / Block Code)</h3>
+                    <form id="voter-search-form" class="form-row">
+                        <input type="text" id="voter-search-q" placeholder="شناختی کارڈ، بلاک کوڈ یا نام درج کریں">
+                        <button type="submit" class="btn-primary">تلاش کریں</button>
+                    </form>
+                    <div id="voter-results"></div>
+                </div>
+                <div class="card">
+                    <h3>نیا ووٹر ریکارڈ شامل کریں</h3>
+                    <form id="voter-add-form" class="form-row">
+                        <input type="text" id="v-cnic" placeholder="شناختی کارڈ (CNIC)" required>
+                        <input type="text" id="v-block" placeholder="بلاک کوڈ" required>
+                        <input type="text" id="v-name" placeholder="نام (اردو)" required>
+                        <input type="text" id="v-station" placeholder="پولنگ اسٹیشن">
+                        <button type="submit" class="btn-primary">محفوظ کریں</button>
+                    </form>
+                </div>
+                <div class="card">
+                    <h3>CSV فائل سے بلک امپورٹ (Bulk Import)</h3>
+                    <p style="font-size:13px;color:#4b5563;">کالمز: cnic, block_code, full_name_ur, father_name_ur, address_ur, polling_station_ur</p>
+                    <form id="voter-csv-form" class="form-row">
+                        <input type="text" id="v-csv-block" placeholder="بلاک کوڈ (Block Code)" required>
+                        <input type="file" id="v-csv-file" accept=".csv" required>
+                        <button type="submit" class="btn-primary">فائل اپ لوڈ کریں</button>
+                    </form>
+                    <div id="csv-import-status"></div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script type="module" src="js/dashboard.js"></script>
+</body>
+</html>
