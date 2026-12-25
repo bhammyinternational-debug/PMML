@@ -35,6 +35,7 @@ async function loadProfileAndStats() {
         currentUserRole = me.role || 'other';
         document.getElementById('user-role').textContent = me.role;
         document.getElementById('user-name-display').textContent = me.full_name_ur || me.username;
+        loadMembers();
 
         // Role-based UI restrictions
         if (currentUserRole !== 'central') {
