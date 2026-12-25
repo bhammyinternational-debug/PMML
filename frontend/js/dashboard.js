@@ -59,6 +59,8 @@ async function loadProfileAndStats() {
             if (voterAdd) voterAdd.style.display = 'none';
             const voterCsv = document.getElementById('voter-csv-form')?.closest('.card');
             if (voterCsv) voterCsv.style.display = 'none';
+            const grpForm = document.getElementById('create-group-form')?.closest('.card');
+            if (grpForm) grpForm.style.display = 'none';
         }
 
         if (me.role === 'central') {
@@ -207,6 +209,7 @@ async function loadMembers() {
                 ${m.status === 'Pending Approval' ? `<button class="btn-sm" style="background:#16a34a;color:#fff;" onclick="window.approveMember(${m.id})">منظور کریں</button>` : ''}
                 ${m.status === 'Active' ? `<button class="btn-sm" style="background:#dc2626;color:#fff;" onclick="window.freezeMember(${m.id})">منجمد کریں</button>` : ''}
                 ${m.status === 'Frozen' ? `<button class="btn-sm" style="background:#2563eb;color:#fff;" onclick="window.unfreezeMember(${m.id})">فعال کریں</button>` : ''}
+                ${currentUserRole === 'central' ? `<button class="btn-sm" style="background:#0f766e;color:#fff;" onclick="window.changeMemberRole(${m.id})">عہدہ تبدیل</button>` : ''}
             </div>` : ''}
         </div>
     `).join('');
@@ -253,6 +256,11 @@ async function loadHierarchyAndDepts() {
     if (hRes.ok) {
         const units = await hRes.json();
         document.getElementById('hierarchy-list').innerHTML = units.map(u => `<div class="list-item">${u.name_ur} (${u.level})</div>`).join('');
+        const parentSel = document.getElementById('unit-parent');
+        if (parentSel) {
+            parentSel.innerHTML = '<option value="">کس کے ماتحت؟ (اختیاری)</option>' +
+                units.map(u => `<option value="${u.id}">${u.name_ur} (${u.level})</option>`).join('');
+        }
     }
     const dRes = await fetch('/api/departments/all', { headers: headers() });
     if (dRes.ok) {
@@ -268,6 +276,8 @@ document.getElementById('create-unit-form').addEventListener('submit', async (e)
         name_en: document.getElementById('unit-name-en').value,
         level: document.getElementById('unit-level').value,
     });
+    const parentId = document.getElementById('unit-parent')?.value;
+    if (parentId) params.append('parent_id', parentId);
     const res = await fetch(`/api/hierarchy/create?${params}`, {
         method: 'POST',
         headers: headers(),
@@ -393,3 +403,14 @@ document.getElementById('reset-password-form').addEventListener('submit', async 
         alert('پاس ورڈ تبدیل کرنے میں خرابی');
     }
 });
+
+
+window.changeMemberRole = async (id) => {
+    const role = prompt('نیا عہدہ درج کریں (other, ward, uc, tehsil, district, divisional, provincial, central):', 'tehsil');
+    if (!role) return;
+    const res = await fetch(`/api/admin/members/${id}/set-role?role=${encodeURIComponent(role)}`, {
+        method: 'POST',
+        headers: headers(),
+    });
+    if (res.ok) { alert('عہدہ تبدیل کر دیا گیا'); loadMembers(); } else { alert('عہدہ تبدیل کرنے میں خرابی'); }
+};

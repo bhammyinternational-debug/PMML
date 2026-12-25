@@ -297,3 +297,20 @@ def trigger_backup(
     from backup_db import backup_database
     path = backup_database()
     return {"message": "ڈیٹا بیس بیک اپ مکمل ہو گیا", "backup_path": path}
+
+
+
+@router.post("/members/{member_id}/set-role")
+def set_member_role(
+    member_id: int,
+    role: str,
+    current_user: User = Depends(get_admin_user),
+    db: Session = Depends(get_db),
+):
+    """Update a member's user role/designation (Central Admin only)."""
+    member = db.query(Member).filter(Member.id == member_id).first()
+    if not member or not member.user:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
+    member.user.role = role
+    db.commit()
+    return {"message": "عہدہ تبدیل کر دیا گیا", "role": role}

@@ -77,8 +77,6 @@ def seed_initial_data(db: Session = None):
                 )
 
         db.commit()
-        seed_pakistan_hierarchy(db)
-        db.commit()
     finally:
         if close_db:
             db.close()
