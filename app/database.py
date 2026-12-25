@@ -1,10 +1,15 @@
 """Database engine, session management, and helper utilities."""
+import os
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker, declarative_base
+from .config import settings
+
+db_url = os.environ.get("DATABASE_URL") or settings.DATABASE_URL
+connect_args = {"check_same_thread": False} if db_url.startswith("sqlite") else {}
 
 engine = create_engine(
-    "sqlite:///./pmml.db",
-    connect_args={"check_same_thread": False},
+    db_url,
+    connect_args=connect_args,
     pool_pre_ping=True,
 )
 
