@@ -94,7 +94,16 @@ def get_all_members(
         # Central admin sees all
         return db.query(Member).offset(skip).limit(limit).all()
 
-    query = db.query(Member)
+    rank_order = {
+        "central": 0, "provincial": 1, "divisional": 2,
+        "district": 3, "tehsil": 4, "uc": 5, "ward": 6, "other": 7,
+    }
+    my_rank = rank_order.get(current_user.role, 7)
+    all_members = db.query(Member).offset(skip).limit(limit).all()
+    return [
+        m for m in all_members
+        if rank_order.get(m.user.role if m.user else "other", 7) >= my_rank
+    ]
 
     # Filter by each geographic field that the user has access to
     filters = []
