@@ -62,6 +62,24 @@
                     <input type="text" id="su-mobile" placeholder="0300-1234567">
                 </div>
                 <div class="form-group">
+                    <label>صوبہ (Province):</label>
+                    <select id="su-province" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;">
+                        <option value="">صوبہ منتخب کریں</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ضلع (District):</label>
+                    <select id="su-district" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;">
+                        <option value="">ضلع منتخب کریں</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>تحصیل (Tehsil):</label>
+                    <select id="su-tehsil" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;">
+                        <option value="">تحصیل منتخب کریں</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label>یونین کونسل (UC):</label>
                     <select id="su-uc" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;">
                         <option value="">UC منتخب کریں</option>
@@ -107,25 +125,51 @@
             }
         });
 
+        let allUnits = [];
+        function fillSelect(el, list, placeholder) {
+            el.innerHTML = `<option value="">${placeholder}</option>`;
+            list.forEach(u => {
+                const opt = document.createElement('option');
+                opt.value = u.id;
+                opt.textContent = u.name_ur;
+                el.appendChild(opt);
+            });
+        }
+
         document.getElementById('toggle-signup').addEventListener('click', async (e) => {
             e.preventDefault();
             const sf = document.getElementById('signup-form');
             sf.style.display = sf.style.display === 'none' ? 'block' : 'none';
-            const ucSelect = document.getElementById('su-uc');
-            if (ucSelect.options.length <= 1) {
+            if (allUnits.length === 0) {
                 try {
                     const res = await fetch('/api/hierarchy/all');
                     if (res.ok) {
-                        const units = await res.json();
-                        units.filter(u => u.level === 'uc').forEach(u => {
-                            const opt = document.createElement('option');
-                            opt.value = u.id;
-                            opt.textContent = u.name_ur;
-                            ucSelect.appendChild(opt);
-                        });
+                        allUnits = await res.json();
+                        fillSelect(document.getElementById('su-province'), allUnits.filter(u => u.level === 'province'), 'صوبہ منتخب کریں');
                     }
                 } catch (_) {}
             }
+        });
+
+        document.getElementById('su-province').addEventListener('change', (e) => {
+            const pid = parseInt(e.target.value);
+            const list = allUnits.filter(u => u.level === 'district' && (!pid || !u.parent_id || u.parent_id === pid));
+            fillSelect(document.getElementById('su-district'), list, 'ضلع منتخب کریں');
+            fillSelect(document.getElementById('su-tehsil'), [], 'تحصیل منتخب کریں');
+            fillSelect(document.getElementById('su-uc'), [], 'UC منتخب کریں');
+        });
+
+        document.getElementById('su-district').addEventListener('change', (e) => {
+            const pid = parseInt(e.target.value);
+            const list = allUnits.filter(u => u.level === 'tehsil' && (!pid || !u.parent_id || u.parent_id === pid));
+            fillSelect(document.getElementById('su-tehsil'), list, 'تحصیل منتخب کریں');
+            fillSelect(document.getElementById('su-uc'), [], 'UC منتخب کریں');
+        });
+
+        document.getElementById('su-tehsil').addEventListener('change', (e) => {
+            const pid = parseInt(e.target.value);
+            const list = allUnits.filter(u => u.level === 'uc' && (!pid || !u.parent_id || u.parent_id === pid));
+            fillSelect(document.getElementById('su-uc'), list, 'UC منتخب کریں');
         });
 
         document.getElementById('signup-form').addEventListener('submit', async (e) => {
