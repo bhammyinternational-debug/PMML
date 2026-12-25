@@ -148,10 +148,28 @@ def seed_pakistan_hierarchy(db: Session):
             d = get_or_create(dist_ur, dist_en, "district", p.id)
             for teh_ur in tehsils:
                 t = get_or_create(teh_ur, teh_ur, "tehsil", d.id)
-                # Seed 3 numbered UCs per tehsil if none exist yet
-                existing_uc = db.query(GeographicUnit).filter(
-                    GeographicUnit.level == "uc", GeographicUnit.parent_id == t.id
-                ).first()
-                if not existing_uc:
-                    for i in range(1, 4):
-                        get_or_create(f"UC-{i} ({teh_ur})", f"UC-{i} {teh_ur}", "uc", t.id)
+                # Remove old generic sample UCs
+                db.query(GeographicUnit).filter(
+                    GeographicUnit.level == "uc",
+                    GeographicUnit.name_en.like("UC-% %"),
+                    ~GeographicUnit.name_en.like("UC-% - %"),
+                ).delete(synchronize_session=False)
+
+    # Seed exact Sialkot District UCs
+    from .sialkot_ucs import SIALKOT_UCS_RAW
+    punjab = get_or_create("پنجاب", "Punjab", "province", central_id)
+    sialkot_dist = get_or_create("سیالکوٹ", "Sialkot", "district", punjab.id)
+    tehsil_map = {
+        "Sialkot": get_or_create("سیالکوٹ", "Sialkot", "tehsil", sialkot_dist.id),
+        "Daska": get_or_create("ڈسکہ", "Daska", "tehsil", sialkot_dist.id),
+        "Pasrur": get_or_create("پسرور", "Pasrur", "tehsil", sialkot_dist.id),
+        "Sambrial": get_or_create("سمبڑیال", "Sambrial", "tehsil", sialkot_dist.id),
+    }
+    for line in SIALKOT_UCS_RAW.strip().splitlines():
+        parts = [x.strip() for x in line.split("\t")]
+        if len(parts) == 5:
+            _, teh_en, council, num, uc_name = parts
+            t_unit = tehsil_map.get(teh_en)
+            if t_unit:
+                label = f"UC-{num} - {uc_name} ({council})"
+                get_or_create(label, label, "uc", t_unit.id)
