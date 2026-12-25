@@ -45,10 +45,25 @@ async function loadProfileAndStats() {
             if (rpForm) rpForm.style.display = 'none';
         }
         if (!['central', 'provincial'].includes(currentUserRole)) {
-            const unitForm = document.getElementById('create-unit-form')?.closest('.card');
+            const unitForm = document.getElementById('create-unit-form');
             if (unitForm) unitForm.style.display = 'none';
-            const deptForm = document.getElementById('create-dept-form')?.closest('.card');
+            const deptForm = document.getElementById('create-dept-form');
             if (deptForm) deptForm.style.display = 'none';
+        }
+        const scopeSel = document.getElementById('ann-scope');
+        if (scopeSel && currentUserRole !== 'central') {
+            const allowedScopes = {
+                provincial: ['province', 'district', 'tehsil', 'department'],
+                divisional: ['division', 'district', 'tehsil', 'department'],
+                district: ['district', 'tehsil', 'department'],
+                tehsil: ['tehsil', 'department'],
+                uc: ['uc', 'department'],
+                ward: ['ward', 'department'],
+            }[currentUserRole] || [];
+            Array.from(scopeSel.options).forEach(opt => {
+                if (!allowedScopes.includes(opt.value)) opt.style.display = 'none';
+            });
+            if (allowedScopes.length) scopeSel.value = allowedScopes[0];
         }
         if (currentUserRole === 'other') {
             const annForm = document.getElementById('announcement-form')?.closest('.card');
