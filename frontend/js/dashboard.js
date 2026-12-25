@@ -11,6 +11,7 @@ const headers = () => ({
 });
 
 let activeGroupId = null;
+let currentUserRole = 'other';
 
 // Tab switching
 document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -31,8 +32,33 @@ document.getElementById('logout-btn').addEventListener('click', () => {
 async function loadProfileAndStats() {
     try {
         const me = await authApi.getProfile();
+        currentUserRole = me.role || 'other';
         document.getElementById('user-role').textContent = me.role;
         document.getElementById('user-name-display').textContent = me.full_name_ur || me.username;
+
+        // Role-based UI restrictions
+        if (currentUserRole !== 'central') {
+            const auditBtn = document.querySelector('[data-tab="audit"]');
+            if (auditBtn) auditBtn.style.display = 'none';
+            const rpForm = document.getElementById('reset-password-form')?.closest('.card');
+            if (rpForm) rpForm.style.display = 'none';
+        }
+        if (!['central', 'provincial'].includes(currentUserRole)) {
+            const unitForm = document.getElementById('create-unit-form')?.closest('.card');
+            if (unitForm) unitForm.style.display = 'none';
+            const deptForm = document.getElementById('create-dept-form')?.closest('.card');
+            if (deptForm) deptForm.style.display = 'none';
+        }
+        if (currentUserRole === 'other') {
+            const annForm = document.getElementById('announcement-form')?.closest('.card');
+            if (annForm) annForm.style.display = 'none';
+            const regForm = document.getElementById('register-member-form')?.closest('.card');
+            if (regForm) regForm.style.display = 'none';
+            const voterAdd = document.getElementById('voter-add-form')?.closest('.card');
+            if (voterAdd) voterAdd.style.display = 'none';
+            const voterCsv = document.getElementById('voter-csv-form')?.closest('.card');
+            if (voterCsv) voterCsv.style.display = 'none';
+        }
 
         if (me.role === 'central') {
             const res = await fetch('/api/admin/dashboard', { headers: headers() });
@@ -172,14 +198,15 @@ async function loadMembers() {
     const res = await fetch('/api/members/all', { headers: headers() });
     if (!res.ok) return;
     const members = await res.json();
+    const canManageMembers = ['central', 'provincial', 'district'].includes(currentUserRole);
     el.innerHTML = members.map(m => `
         <div class="list-item">
             <div><strong>${m.full_name_ur}</strong> (${m.membership_number}) - <span style="color:#14532d;font-weight:bold;">${m.status}</span></div>
-            <div style="display:flex;gap:6px;">
+            ${canManageMembers ? `<div style="display:flex;gap:6px;">
                 ${m.status === 'Pending Approval' ? `<button class="btn-sm" style="background:#16a34a;color:#fff;" onclick="window.approveMember(${m.id})">منظور کریں</button>` : ''}
                 ${m.status === 'Active' ? `<button class="btn-sm" style="background:#dc2626;color:#fff;" onclick="window.freezeMember(${m.id})">منجمد کریں</button>` : ''}
                 ${m.status === 'Frozen' ? `<button class="btn-sm" style="background:#2563eb;color:#fff;" onclick="window.unfreezeMember(${m.id})">فعال کریں</button>` : ''}
-            </div>
+            </div>` : ''}
         </div>
     `).join('');
 }
