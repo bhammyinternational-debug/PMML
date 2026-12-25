@@ -142,7 +142,7 @@
             sf.style.display = sf.style.display === 'none' ? 'block' : 'none';
             if (allUnits.length === 0) {
                 try {
-                    const res = await fetch(`${API_BASE}/api/hierarchy/all`);
+                    const res = await fetch(`${API_BASE}/api/hierarchy/public`);
                     if (res.ok) {
                         allUnits = await res.json();
                         fillSelect(document.getElementById('su-province'), allUnits.filter(u => u.level === 'province'), 'صوبہ منتخب کریں');

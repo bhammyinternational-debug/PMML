@@ -10,6 +10,22 @@ from ..crud.base import CRUDGeographicUnit
 router = APIRouter(prefix="/hierarchy", tags=["Geographic Hierarchy"])
 
 
+@router.get("/public")
+def get_public_units(db: Session = Depends(get_db)):
+    """Public endpoint for signup location dropdowns."""
+    units = db.query(GeographicUnit).filter(GeographicUnit.is_active == True).all()
+    return [
+        {
+            "id": u.id,
+            "name_ur": u.name_ur,
+            "name_en": u.name_en,
+            "level": u.level,
+            "parent_id": u.parent_id,
+        }
+        for u in units
+    ]
+
+
 def get_admin_or_higher(current_user: User = Depends(get_current_user)):
     """Dependency to check if user is Central Admin or Provincial Admin."""
     allowed_roles = ["central", "provincial"]
