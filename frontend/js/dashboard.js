@@ -212,7 +212,9 @@ async function loadMembers() {
 }
 
 window.approveMember = async (id) => {
-    const res = await fetch(`/api/admin/members/${id}/approve`, { method: 'POST', headers: headers() });
+    const role = prompt('عہدہ منتخب کریں (other, ward, uc, tehsil, district, divisional, provincial):', 'other') || 'other';
+    const params = new URLSearchParams({ role });
+    const res = await fetch(`/api/admin/members/${id}/approve?${params}`, { method: 'POST', headers: headers() });
     if (res.ok) { loadMembers(); loadProfileAndStats(); } else { alert('منظوری میں خرابی'); }
 };
 

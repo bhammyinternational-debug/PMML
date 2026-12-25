@@ -17,6 +17,7 @@ class RegisterRequest(BaseModel):
     password: str
     full_name_ur: str
     mobile: Optional[str] = None
+    uc_id: Optional[int] = None
 
 
 class LoginRequest(BaseModel):
@@ -74,6 +75,19 @@ def register(
         status="Pending Approval",
     )
     db.add(new_member)
+    db.flush()
+
+    if payload.uc_id:
+        from ..models import Assignment
+        db.add(
+            Assignment(
+                member_id=new_member.id,
+                geographic_unit_id=payload.uc_id,
+                position_title_ur="کارکن",
+                is_active=True,
+            )
+        )
+
     db.commit()
 
     # Create JWT token
