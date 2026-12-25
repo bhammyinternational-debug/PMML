@@ -80,6 +80,12 @@
                     </select>
                 </div>
                 <div class="form-group">
+                    <label>کارپوریشن / کونسل (Corporation / Council):</label>
+                    <select id="su-corporation" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;">
+                        <option value="">کارپوریشن / کونسل منتخب کریں</option>
+                    </select>
+                </div>
+                <div class="form-group">
                     <label>یونین کونسل (UC):</label>
                     <select id="su-uc" style="width:100%;padding:10px;border:1px solid #d1d5db;border-radius:8px;">
                         <option value="">UC منتخب کریں</option>
@@ -168,7 +174,28 @@
 
         document.getElementById('su-tehsil').addEventListener('change', (e) => {
             const pid = parseInt(e.target.value);
-            const list = pid ? allUnits.filter(u => u.level === 'uc' && u.parent_id === pid) : [];
+            const ucs = pid ? allUnits.filter(u => u.level === 'uc' && u.parent_id === pid) : [];
+            const corps = [...new Set(ucs.map(u => {
+                const m = u.name_ur.match(/\(([^)]+)\)$/);
+                return m ? m[1] : 'دیگر';
+            }))];
+            const corpEl = document.getElementById('su-corporation');
+            corpEl.innerHTML = '<option value="">کارپوریشن / کونسل منتخب کریں</option>';
+            corps.forEach(c => {
+                const opt = document.createElement('option');
+                opt.value = c;
+                opt.textContent = c;
+                corpEl.appendChild(opt);
+            });
+            fillSelect(document.getElementById('su-uc'), [], 'UC منتخب کریں');
+        });
+
+        document.getElementById('su-corporation').addEventListener('change', (e) => {
+            const pid = parseInt(document.getElementById('su-tehsil').value);
+            const corp = e.target.value;
+            const list = (pid && corp)
+                ? allUnits.filter(u => u.level === 'uc' && u.parent_id === pid && u.name_ur.endsWith(`(${corp})`))
+                : [];
             fillSelect(document.getElementById('su-uc'), list, 'UC منتخب کریں');
         });
 
