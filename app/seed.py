@@ -77,6 +77,81 @@ def seed_initial_data(db: Session = None):
                 )
 
         db.commit()
+        seed_pakistan_hierarchy(db)
+        db.commit()
     finally:
         if close_db:
             db.close()
+
+
+
+def seed_pakistan_hierarchy(db: Session):
+    """Seed Pakistan provinces, major districts, tehsils, and numbered UCs with parent_id links."""
+    central = db.query(GeographicUnit).filter(GeographicUnit.level == "central").first()
+    central_id = central.id if central else None
+
+    def get_or_create(name_ur, name_en, level, parent_id):
+        unit = db.query(GeographicUnit).filter(
+            GeographicUnit.name_ur == name_ur,
+            GeographicUnit.level == level,
+            GeographicUnit.parent_id == parent_id,
+        ).first()
+        if not unit:
+            unit = GeographicUnit(name_ur=name_ur, name_en=name_en, level=level, parent_id=parent_id, is_active=True)
+            db.add(unit)
+            db.flush()
+        return unit
+
+    data = {
+        ("پنجاب", "Punjab"): {
+            ("لاہور", "Lahore"): ["لاہور سٹی", "ماڈل ٹاؤن", "لاہور کینٹ", "شالیمار", "رائیونڈ"],
+            ("راولپنڈی", "Rawalpindi"): ["راولپنڈی", "ٹیکسلا", "گوجر خان", "مری", "کہوٹہ"],
+            ("فیصل آباد", "Faisalabad"): ["فیصل آباد سٹی", "جڑانوالہ", "سمندری", "تاندلیانوالہ"],
+            ("ملتان", "Multan"): ["ملتان سٹی", "ملتان صدر", "شجاع آباد", "جلالپور پیر والا"],
+            ("گوجرانوالہ", "Gujranwala"): ["گوجرانوالہ سٹی", "وزیرآباد", "کامونکی", "نوشہرہ ورکاں"],
+            ("سیالکوٹ", "Sialkot"): ["سیالکوٹ", "ڈسکہ", "پسرور", "سمبڑیال"],
+            ("بہاولپور", "Bahawalpur"): ["بہاولپور سٹی", "احمد پور شرقیہ", "حاصل پور", "یزمان"],
+        },
+        ("سندھ", "Sindh"): {
+            ("کراچی", "Karachi"): ["گلشن اقبال", "نارتھ ناظم آباد", "کورنگی", "ملیر", "صدر"],
+            ("حیدرآباد", "Hyderabad"): ["حیدرآباد سٹی", "لطیف آباد", "قاسم آباد"],
+            ("سکھر", "Sukkur"): ["سکھر سٹی", "روہڑی", "پنو عاقل"],
+            ("لاڑکانہ", "Larkana"): ["لاڑکانہ", "رتوڈیرو", "ڈوکری"],
+        },
+        ("خیبر پختونخوا", "Khyber Pakhtunkhwa"): {
+            ("پشاور", "Peshawar"): ["پشاور سٹی", "حیات آباد", "متنی"],
+            ("مردان", "Mardan"): ["مردان", "تخت بھائی", "کاٹلنگ"],
+            ("ایبٹ آباد", "Abbottabad"): ["ایبٹ آباد", "حویلیاں"],
+            ("سوات", "Swat"): ["مینگورہ", "مٹہ", "بحرین"],
+        },
+        ("بلوچستان", "Balochistan"): {
+            ("کوئٹہ", "Quetta"): ["کوئٹہ سٹی", "سریاب", "کچلاک"],
+            ("گوادر", "Gwadar"): ["گوادر", "پسنی", "اورماڑہ"],
+            ("خضدار", "Khuzdar"): ["خضدار", "وڈھ"],
+        },
+        ("اسلام آباد", "Islamabad"): {
+            ("اسلام آباد", "Islamabad"): ["اسلام آباد شہری", "اسلام آباد دیہی"],
+        },
+        ("آزاد جموں و کشمیر", "Azad Kashmir"): {
+            ("مظفرآباد", "Muzaffarabad"): ["مظفرآباد", "پٹہکہ"],
+            ("میرپور", "Mirpur"): ["میرپور", "ڈڈیال"],
+        },
+        ("گلگت بلتستان", "Gilgit-Baltistan"): {
+            ("گلگت", "Gilgit"): ["گلگت", "دنیور"],
+            ("سکردو", "Skardu"): ["سکردو", "شگر"],
+        },
+    }
+
+    for (prov_ur, prov_en), districts in data.items():
+        p = get_or_create(prov_ur, prov_en, "province", central_id)
+        for (dist_ur, dist_en), tehsils in districts.items():
+            d = get_or_create(dist_ur, dist_en, "district", p.id)
+            for teh_ur in tehsils:
+                t = get_or_create(teh_ur, teh_ur, "tehsil", d.id)
+                # Seed 3 numbered UCs per tehsil if none exist yet
+                existing_uc = db.query(GeographicUnit).filter(
+                    GeographicUnit.level == "uc", GeographicUnit.parent_id == t.id
+                ).first()
+                if not existing_uc:
+                    for i in range(1, 4):
+                        get_or_create(f"UC-{i} ({teh_ur})", f"UC-{i} {teh_ur}", "uc", t.id)

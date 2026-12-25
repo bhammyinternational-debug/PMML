@@ -153,7 +153,7 @@
 
         document.getElementById('su-province').addEventListener('change', (e) => {
             const pid = parseInt(e.target.value);
-            const list = allUnits.filter(u => u.level === 'district' && (!pid || !u.parent_id || u.parent_id === pid));
+            const list = pid ? allUnits.filter(u => u.level === 'district' && u.parent_id === pid) : [];
             fillSelect(document.getElementById('su-district'), list, 'ضلع منتخب کریں');
             fillSelect(document.getElementById('su-tehsil'), [], 'تحصیل منتخب کریں');
             fillSelect(document.getElementById('su-uc'), [], 'UC منتخب کریں');
@@ -161,14 +161,14 @@
 
         document.getElementById('su-district').addEventListener('change', (e) => {
             const pid = parseInt(e.target.value);
-            const list = allUnits.filter(u => u.level === 'tehsil' && (!pid || !u.parent_id || u.parent_id === pid));
+            const list = pid ? allUnits.filter(u => u.level === 'tehsil' && u.parent_id === pid) : [];
             fillSelect(document.getElementById('su-tehsil'), list, 'تحصیل منتخب کریں');
             fillSelect(document.getElementById('su-uc'), [], 'UC منتخب کریں');
         });
 
         document.getElementById('su-tehsil').addEventListener('change', (e) => {
             const pid = parseInt(e.target.value);
-            const list = allUnits.filter(u => u.level === 'uc' && (!pid || !u.parent_id || u.parent_id === pid));
+            const list = pid ? allUnits.filter(u => u.level === 'uc' && u.parent_id === pid) : [];
             fillSelect(document.getElementById('su-uc'), list, 'UC منتخب کریں');
         });
 
