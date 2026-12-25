@@ -1,7 +1,7 @@
 // API Wrapper for PMML Organizational Management App
 // Handles all HTTP requests with authentication
 
-const API_BASE = (window.location.port === '8000') ? '' : 'http://192.168.1.3:8000';
+const API_BASE = (window.location.port === '8000' || window.location.hostname.includes('railway.app')) ? '' : 'https://pmml-org-app-production.up.railway.app';
 
 let currentToken = null;
 let userRole = null;
