@@ -196,10 +196,10 @@ window.freezeMember = async (id) => {
 };
 
 window.unfreezeMember = async (id) => {
-    const res = await fetch('/api/status/change-status', {
+    const params = new URLSearchParams({ member_id: id, new_status: 'Active', reason: 'دوبارہ فعال' });
+    const res = await fetch(`/api/status/change-status?${params}`, {
         method: 'POST',
         headers: headers(),
-        body: JSON.stringify({ member_id: id, new_status: 'Active', reason: 'دوبارہ فعال' }),
     });
     if (res.ok) { loadMembers(); loadProfileAndStats(); } else { alert('فعال کرنے میں خرابی'); }
 };
@@ -342,5 +342,24 @@ document.getElementById('voter-csv-form').addEventListener('submit', async (e) =
         e.target.reset();
     } else {
         statusEl.textContent = 'فائل اپ لوڈ کرنے میں خرابی';
+    }
+});
+
+
+document.getElementById('reset-password-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const res = await fetch('/api/auth/reset-password', {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({
+            username: document.getElementById('rp-username').value.trim(),
+            new_password: document.getElementById('rp-password').value,
+        }),
+    });
+    if (res.ok) {
+        e.target.reset();
+        alert('پاس ورڈ کامیابی سے تبدیل کر دیا گیا');
+    } else {
+        alert('پاس ورڈ تبدیل کرنے میں خرابی');
     }
 });

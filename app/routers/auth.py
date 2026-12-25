@@ -115,6 +115,12 @@ def login(
             detail="Account is deactivated",
         )
 
+    if user.member_profile and user.member_profile.status == "Pending Approval":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="آپ کا اکاؤنٹ ابھی ایڈمن کی منظوری کا منتظر ہے",
+        )
+
     access_token = create_access_token(data={"sub": str(user.id)})
 
     from ..models import UserAuditLog

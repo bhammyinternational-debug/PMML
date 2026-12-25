@@ -44,6 +44,31 @@
                 <div id="login-error" class="error-message" style="color:#dc2626;margin-top:10px;"></div>
             </form>
 
+            <div style="text-align:center;margin-top:14px;">
+                <a href="#" id="toggle-signup" style="color:#14532d;font-size:14px;font-weight:600;">نیا اکاؤنٹ بنائیں (Sign Up)</a>
+            </div>
+
+            <form id="signup-form" style="display:none;margin-top:14px;">
+                <div class="form-group">
+                    <label>پورا نام (اردو):</label>
+                    <input type="text" id="su-fullname" placeholder="مثلاً: محمد بلال" required>
+                </div>
+                <div class="form-group">
+                    <label>یوزرنیم:</label>
+                    <input type="text" id="su-username" placeholder="مثلاً: bilal123" required>
+                </div>
+                <div class="form-group">
+                    <label>موبائل نمبر:</label>
+                    <input type="text" id="su-mobile" placeholder="0300-1234567">
+                </div>
+                <div class="form-group">
+                    <label>پاس ورڈ:</label>
+                    <input type="password" id="su-password" placeholder="********" required>
+                </div>
+                <button type="submit" class="btn-primary">رجسٹر کریں</button>
+                <div id="signup-msg" style="margin-top:10px;font-size:13px;"></div>
+            </form>
+
             <div class="auth-footer">
                 <p>© 2026 Pakistan Markazi Muslim League</p>
             </div>
@@ -73,6 +98,32 @@
                 window.location.href = '/dashboard.html';
             } catch (err) {
                 errEl.textContent = err.message || 'لاگ ان ناکام ہو گیا';
+            }
+        });
+
+        document.getElementById('toggle-signup').addEventListener('click', (e) => {
+            e.preventDefault();
+            const sf = document.getElementById('signup-form');
+            sf.style.display = sf.style.display === 'none' ? 'block' : 'none';
+        });
+
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const msgEl = document.getElementById('signup-msg');
+            msgEl.style.color = '#14532d';
+            msgEl.textContent = 'درخواست بھیجی جا رہی ہے...';
+            try {
+                await authApi.register({
+                    full_name_ur: document.getElementById('su-fullname').value.trim(),
+                    username: document.getElementById('su-username').value.trim(),
+                    mobile: document.getElementById('su-mobile').value.trim(),
+                    password: document.getElementById('su-password').value,
+                });
+                e.target.reset();
+                msgEl.textContent = 'درخواست جمع ہو گئی! ایڈمن کی منظوری کے بعد لاگ ان ہو سکے گا۔';
+            } catch (err) {
+                msgEl.style.color = '#dc2626';
+                msgEl.textContent = err.message || 'رجسٹریشن ناکام ہو گئی';
             }
         });
     </script>
