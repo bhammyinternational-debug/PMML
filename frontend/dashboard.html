@@ -219,6 +219,32 @@
         </main>
     </div>
 
+    <div id="make-admin-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:999;align-items:center;justify-content:center;padding:16px;">
+        <div class="card" style="width:100%;max-width:420px;margin:0;">
+            <h3>ایڈمن مقرر کریں (Make Admin)</h3>
+            <div class="form-row">
+                <select id="ma-role">
+                    <option value="provincial">صوبائی ایڈمن (provincial)</option>
+                    <option value="divisional">ڈویژنل ایڈمن (divisional)</option>
+                    <option value="district">ضلعی ایڈمن (district)</option>
+                    <option value="tehsil" selected>تحصیل ایڈمن (tehsil)</option>
+                    <option value="uc">یوسی ایڈمن (uc)</option>
+                    <option value="ward">وارڈ ایڈمن (ward)</option>
+                    <option value="other">کارکن (other)</option>
+                </select>
+            </div>
+            <div class="form-row">
+                <select id="ma-unit">
+                    <option value="">متعلقہ یونٹ منتخب کریں (صوبہ / ضلع / تحصیل / یوسی)</option>
+                </select>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:flex-end;">
+                <button type="button" class="btn-primary" id="ma-save-btn">محفوظ کریں</button>
+                <button type="button" class="btn-sm" style="background:#6b7280;color:#fff;" id="ma-cancel-btn">منسوخ کریں</button>
+            </div>
+        </div>
+    </div>
+
     <script type="module" src="js/dashboard.js"></script>
 </body>
 </html>

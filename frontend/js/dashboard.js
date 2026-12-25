@@ -405,15 +405,36 @@ document.getElementById('reset-password-form').addEventListener('submit', async 
 });
 
 
+let makeAdminMemberId = null;
+
 window.changeMemberRole = async (id) => {
-    const role = prompt('ایڈمن کا درجہ منتخب کریں (provincial, divisional, district, tehsil, uc, ward, other):', 'tehsil');
-    if (!role) return;
-    const unitId = prompt('متعلقہ یونٹ ID درج کریں (اختیاری - خالی چھوڑ دیں اگر تمام):', '');
+    makeAdminMemberId = id;
+    const unitSel = document.getElementById('ma-unit');
+    if (unitSel.options.length <= 1) {
+        const res = await fetch('/api/hierarchy/all', { headers: headers() });
+        if (res.ok) {
+            const units = await res.json();
+            unitSel.innerHTML = '<option value="">متعلقہ یونٹ منتخب کریں</option>' +
+                units.map(u => `<option value="${u.id}">${u.name_ur} (${u.level})</option>`).join('');
+        }
+    }
+    document.getElementById('make-admin-modal').style.display = 'flex';
+};
+
+document.getElementById('ma-cancel-btn').addEventListener('click', () => {
+    document.getElementById('make-admin-modal').style.display = 'none';
+});
+
+document.getElementById('ma-save-btn').addEventListener('click', async () => {
+    if (!makeAdminMemberId) return;
+    const role = document.getElementById('ma-role').value;
+    const unitId = document.getElementById('ma-unit').value;
     const params = new URLSearchParams({ role });
-    if (unitId && unitId.trim()) params.append('unit_id', unitId.trim());
-    const res = await fetch(`/api/admin/members/${id}/set-role?${params}`, {
+    if (unitId) params.append('unit_id', unitId);
+    const res = await fetch(`/api/admin/members/${makeAdminMemberId}/set-role?${params}`, {
         method: 'POST',
         headers: headers(),
     });
+    document.getElementById('make-admin-modal').style.display = 'none';
     if (res.ok) { alert('ایڈمن مقرر کر دیا گیا'); loadMembers(); } else { alert('ایڈمن مقرر کرنے میں خرابی'); }
-};
+});
