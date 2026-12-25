@@ -78,15 +78,18 @@ def register(
     db.flush()
 
     if payload.uc_id:
-        from ..models import Assignment
-        db.add(
-            Assignment(
-                member_id=new_member.id,
-                geographic_unit_id=payload.uc_id,
-                position_title_ur="کارکن",
-                is_active=True,
+        from ..models import Assignment, MemberCategory
+        worker_cat = db.query(MemberCategory).filter(MemberCategory.name_en == "Workers").first()
+        if worker_cat:
+            db.add(
+                Assignment(
+                    member_id=new_member.id,
+                    category_id=worker_cat.id,
+                    geographic_unit_id=payload.uc_id,
+                    position_ur="کارکن",
+                    is_primary=True,
+                )
             )
-        )
 
     db.commit()
 
