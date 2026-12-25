@@ -209,7 +209,7 @@ async function loadMembers() {
                 ${m.status === 'Pending Approval' ? `<button class="btn-sm" style="background:#16a34a;color:#fff;" onclick="window.approveMember(${m.id})">منظور کریں</button>` : ''}
                 ${m.status === 'Active' ? `<button class="btn-sm" style="background:#dc2626;color:#fff;" onclick="window.freezeMember(${m.id})">منجمد کریں</button>` : ''}
                 ${m.status === 'Frozen' ? `<button class="btn-sm" style="background:#2563eb;color:#fff;" onclick="window.unfreezeMember(${m.id})">فعال کریں</button>` : ''}
-                ${currentUserRole === 'central' ? `<button class="btn-sm" style="background:#0f766e;color:#fff;" onclick="window.changeMemberRole(${m.id})">عہدہ تبدیل</button>` : ''}
+                ${currentUserRole === 'central' ? `<button class="btn-sm" style="background:#0f766e;color:#fff;" onclick="window.changeMemberRole(${m.id})">Make Admin</button>` : ''}
             </div>` : ''}
         </div>
     `).join('');
@@ -406,11 +406,14 @@ document.getElementById('reset-password-form').addEventListener('submit', async 
 
 
 window.changeMemberRole = async (id) => {
-    const role = prompt('نیا عہدہ درج کریں (other, ward, uc, tehsil, district, divisional, provincial, central):', 'tehsil');
+    const role = prompt('ایڈمن کا درجہ منتخب کریں (provincial, divisional, district, tehsil, uc, ward, other):', 'tehsil');
     if (!role) return;
-    const res = await fetch(`/api/admin/members/${id}/set-role?role=${encodeURIComponent(role)}`, {
+    const unitId = prompt('متعلقہ یونٹ ID درج کریں (اختیاری - خالی چھوڑ دیں اگر تمام):', '');
+    const params = new URLSearchParams({ role });
+    if (unitId && unitId.trim()) params.append('unit_id', unitId.trim());
+    const res = await fetch(`/api/admin/members/${id}/set-role?${params}`, {
         method: 'POST',
         headers: headers(),
     });
-    if (res.ok) { alert('عہدہ تبدیل کر دیا گیا'); loadMembers(); } else { alert('عہدہ تبدیل کرنے میں خرابی'); }
+    if (res.ok) { alert('ایڈمن مقرر کر دیا گیا'); loadMembers(); } else { alert('ایڈمن مقرر کرنے میں خرابی'); }
 };

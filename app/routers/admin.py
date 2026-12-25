@@ -304,13 +304,30 @@ def trigger_backup(
 def set_member_role(
     member_id: int,
     role: str,
+    unit_id: int = None,
     current_user: User = Depends(get_admin_user),
     db: Session = Depends(get_db),
 ):
-    """Update a member's user role/designation (Central Admin only)."""
+    """Make a member admin of a specific role and optional geographic unit."""
     member = db.query(Member).filter(Member.id == member_id).first()
     if not member or not member.user:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Member not found")
     member.user.role = role
+    if unit_id:
+        from ..models import MemberCategory
+        existing = db.query(Assignment).filter(Assignment.member_id == member.id).first()
+        if existing:
+            existing.geographic_unit_id = unit_id
+            existing.position_ur = role
+        else:
+            cat = db.query(MemberCategory).first()
+            if cat:
+                db.add(Assignment(
+                    member_id=member.id,
+                    category_id=cat.id,
+                    geographic_unit_id=unit_id,
+                    position_ur=role,
+                    is_primary=True,
+                ))
     db.commit()
-    return {"message": "عہدہ تبدیل کر دیا گیا", "role": role}
+    return {"message": "ایڈمن مقرر کر دیا گیا", "role": role, "unit_id": unit_id}
